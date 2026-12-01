@@ -1,0 +1,266 @@
+<title>Prompt Proof</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&family=Source+Code+Pro:wght@400;600&display=swap">
+<style>
+/* VOICE work
+   IDEA a proofreader's desk: marked manuscript beside the clean proof
+   PICTURE the manuscript itself, corrected live in red as you type
+   COLOUR white, black, signal red, one grey
+   TYPE Archivo 112/800 + Archivo, Source Code Pro for prompts
+   LAYOUT settings rail, manuscript, proof; phone stacks manuscript, settings, proof */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f2f2f2);--mut:light-dark(#595959,#a8a8a8);--line:light-dark(#cfcfcf,#3a3a3a);--soft:light-dark(#f3f3f3,#1a1a1a);--red:light-dark(#d4002a,#ff5a6e);--wash:light-dark(#ffe1e6,#4a1620);--btn:#d4002a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Helvetica,Arial,sans-serif;overflow-x:clip}
+.band{padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px));padding-block:20px;max-width:1560px;margin:auto}
+h1,h2{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:34px}
+h2{font-size:20px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;border-bottom:5px solid var(--ink);padding-bottom:14px}
+header p{margin:6px 0 0;color:var(--mut)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--ink);background:var(--bg);border-radius:0;cursor:pointer;font-weight:600}
+button:hover{background:var(--soft)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--btn);border-color:var(--btn);color:#fff}
+.go:hover{background:#ab0022}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{min-height:40px;font-size:14px}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding-top:20px;align-items:start}
+.set{grid-column:1/-1}
+.set summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.set summary::before{content:"+";width:22px;color:var(--red);font-weight:800}
+.set[open] summary::before{content:"–"}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px}
+.f{display:block;font-size:14px;font-weight:600}
+.f select,.f textarea{display:block;width:100%;margin-top:3px;min-height:42px;padding:6px 8px;border:1px solid var(--mut);background:var(--bg);border-radius:0;font-size:16px;font-weight:400}
+.wide{grid-column:1/-1}
+fieldset{border:0;padding:0;margin:0}
+legend{font-size:14px;font-weight:600;padding:0;margin-bottom:2px}
+.tech{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ck{display:flex;gap:8px;align-items:center;min-height:34px;font-size:15px}
+.ck input{width:18px;height:18px;accent-color:var(--btn);flex:none;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:8px}
+.bar span{color:var(--mut);font-size:14px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.sheet{border:1px solid var(--ink);border-top-width:5px;height:min(56vh,520px);min-height:300px;overflow:auto;background:var(--bg)}
+.ms{display:grid}
+.ms>*{grid-area:1/1;margin:0;padding:16px;border:0;font:16px/1.6 "Source Code Pro",ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:0}
+.ms pre{color:transparent;pointer-events:none;min-height:100%}
+.ms mark{color:transparent;background:var(--wash);text-decoration:underline wavy var(--red) 2px;text-underline-offset:4px}
+.ms textarea{background:none;resize:none;overflow:hidden;width:100%;height:100%;min-height:290px;outline:0}
+.sheet:focus-within{outline:3px solid var(--red);outline-offset:2px}
+#out{margin:0;padding:16px;font:16px/1.6 "Source Code Pro",ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#out .slot{background:var(--soft);font-weight:600;color:var(--red)}
+#out .empty{color:var(--mut);font-family:Archivo,sans-serif}
+.msg{min-height:24px;margin:8px 0 0;font-size:15px;color:var(--mut)}
+.msg.bad{color:var(--red);font-weight:600}
+.marks,.list{list-style:none;margin:12px 0 0;padding:0}
+.marks li{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 14px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.marks b{color:var(--red)}
+.list li{padding:10px 0;border-top:1px solid var(--line)}
+.list b{display:block}
+.list i{font-style:normal;color:var(--mut)}
+.block{margin-top:22px}
+.q{display:block;margin-top:10px;font-size:15px;font-weight:600}
+.q input,.q textarea,#input{display:block;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--mut);background:var(--bg);border-radius:0;font-size:16px;font-weight:400;margin-top:3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.why{grid-column:1/-1}
+.why .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0 24px}
+#qs{margin-top:16px}
+.lower{border-top:5px solid var(--ink);margin-top:12px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:14px}
+.pair article{border:1px solid var(--line);padding:14px}
+.pair article.win{border:3px solid var(--red)}
+.pair pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 Archivo,sans-serif;margin:8px 0 12px;max-height:420px;overflow:auto}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-top:1px solid var(--line)}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+.cap{color:var(--mut);max-width:70ch;margin:8px 0 0}
+#hist button{display:block;width:100%;text-align:left;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-top:1px solid var(--line)}
+@media(min-width:1120px){.desk{grid-template-columns:250px minmax(0,1fr) minmax(0,1fr)}.set{grid-column:1;grid-row:1/span 2}.opts{grid-template-columns:1fr}.tech{grid-template-columns:1fr}.set summary{display:none}.why{grid-column:2/-1}}
+@media(max-width:600px){.desk,.pair{grid-template-columns:minmax(0,1fr)}.ms-col{order:-1}.sheet{min-height:260px;height:46vh}.marks li{grid-template-columns:1fr}.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-top:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:700}}
+</style>
+<div class="band">
+<header>
+  <div><h1>Prompt Proof</h1><p>Paste a prompt. Get back a version edited for current Claude models.</p></div>
+  <div class="presets" id="presets" role="group" aria-label="Presets"></div>
+</header>
+<main class="desk">
+  <details class="set" id="set"><summary>Settings</summary><div class="opts" id="opts"></div></details>
+  <section class="ms-col" aria-label="Your prompt">
+    <div class="bar"><h2>Your prompt</h2><span id="count"></span></div>
+    <div class="sheet"><div class="ms"><pre id="mirror" aria-hidden="true"></pre><textarea id="src" aria-label="Your prompt" spellcheck="true" placeholder="Paste or write a prompt"></textarea></div></div>
+    <div class="row"><button class="go" id="go">Optimize</button><button id="stop" hidden>Stop</button><button id="clear">Clear</button></div>
+    <ul class="marks" id="marks"></ul>
+  </section>
+  <section aria-label="Optimized prompt">
+    <div class="bar"><h2>Optimized</h2><div class="acts"><button id="copy">Copy</button><button id="reuse">Edit this</button></div></div>
+    <div class="sheet"><div id="out"></div></div>
+    <p class="msg" id="msg" role="status"></p>
+    <div id="qs" hidden><h2>Questions to sharpen it</h2><div id="qlist"></div></div>
+    <label class="q" for="fb">What should change?<textarea id="fb" rows="2" placeholder="Shorter, mention the refund policy, keep my numbered steps"></textarea></label>
+    <div class="row"><button id="revise">Revise</button></div>
+  </section>
+  <section class="why"><h2>What changed and why</h2><ul class="list" id="changes"></ul></section>
+</main>
+</div>
+<div class="band"><section class="lower block" style="padding-top:20px">
+  <h2>Blind test</h2>
+  <p class="cap">Run both prompts and pick the better answer before you see which is which. Fill any {{SLOTS}} first. This makes two Claude calls.</p>
+  <label class="q" for="input">Input to add to both prompts (optional)</label><textarea id="input" rows="2"></textarea>
+  <div class="row"><button id="test">Run blind test</button><button id="tstop" hidden>Stop</button></div>
+  <p class="msg" id="tmsg" role="status"></p>
+  <div class="pair" id="pair" hidden></div>
+</section>
+<section class="lower block" style="padding-top:20px"><h2>Recent prompts</h2><p class="cap">Kept in this browser only.</p><div id="hist"></div></section>
+<section class="lower block" style="padding-top:20px">
+  <h2>The method is Anthropic’s prompt improver, updated</h2>
+  <p class="cap">Anthropic’s improver is the closest fit for Claude and needs no test set. Its November 2024 steps are applied here through the current prompting guides, with the parts that newer models reject removed.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Improver step</th><th>Here</th><th>Why</th></tr></thead><tbody>
+  <tr><td>Rewrite for clarity</td><td>Kept</td><td>Still the first rule in the guide.</td></tr>
+  <tr><td>Standardize examples in XML</td><td>Kept</td><td>Examples in tags remain recommended.</td></tr>
+  <tr><td>Add chain of thought</td><td>Removed</td><td>Thinking is built in. Asking for written reasoning can be refused.</td></tr>
+  <tr><td>Add reasoning to examples</td><td>Removed</td><td>Same reason.</td></tr>
+  <tr><td>Prefill the reply</td><td>Removed</td><td>Returns an error on Claude 4.6 and later.</td></tr>
+  <tr><td>Iterate on feedback</td><td>Kept</td><td>Questions, Revise and the blind test.</td></tr></tbody></table></div>
+  <p class="cap">Sources: <a href="https://claude.com/blog/prompt-improver">prompt improver</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">prompting best practices</a>, and the guides for <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5">Opus 5.5</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5">Sonnet 5.5</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5">Haiku 5.5</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2">Fable 5.2</a>. Independent tool, not made by Anthropic.</p>
+</section></div>
+<script>/*ENGINE*/</script>
+<script>
+{
+const E=globalThis.Engine,$=id=>document.getElementById(id),SAMPLE=/*SAMPLE*/null;
+const el=(t,txt,cls)=>{const n=document.createElement(t);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
+const store={get(k){try{return JSON.parse(localStorage.getItem('pp-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('pp-'+k,JSON.stringify(v))}catch{}}};
+let S=E.clean(store.get('settings')),active=store.get('preset')??'everyday',last={src:'',text:'',r:null},ctl=null,hist=store.get('hist');
+if(!Array.isArray(hist))hist=[];
+
+// Claude access: the artifact viewer's own Claude when hosted there, otherwise this site's server.
+const ERR={not_granted:'Claude access was not allowed for this page. Reload to be asked again.',sampling_disabled:'Claude is not available for this account.',rate_limited:'Usage limit reached. Wait a little and try again.',session_expired:'Sign in again, then retry.',refused:'Claude declined this prompt. Change what it asks and try again.',prompt_too_large:'That prompt is too long. Shorten it and try again.',empty_completion:'Claude returned nothing. Simplify the prompt and try again.'};
+const TIER={low:'quick',medium:'default',high:'complex'};
+const ask=async(kind,payload,onText,signal)=>{
+  if(window.claude?.use){
+    const sample=await window.claude.use('sample');
+    if(!sample)throw{message:'Claude is not available in this view. Open the page signed in to claude.ai.'};
+    const b=E.build(kind,payload),turns=b.system?[{role:'user',content:b.system},{role:'user',content:b.user}]:b.user;
+    try{const r=await sample(turns,{signal,cache:false,modelTier:kind==='test'?'default':TIER[E.clean(payload.settings).effort],onText:({text})=>onText(text)});return{text:r.text,truncated:r.truncated}}
+    catch(e){if(e.code==='cancelled')throw{stopped:true};throw{message:ERR[e.code]||'Something went wrong reaching Claude. Try again.'}}
+  }
+  let res;
+  try{res=await fetch('/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind,payload}),signal})}
+  catch(e){throw e.name==='AbortError'?{stopped:true}:{message:'Could not reach the server.'}}
+  if(!res.ok)throw{message:(await res.json().catch(()=>({}))).error||'The server returned an error.'};
+  const rd=res.body.pipeThrough(new TextDecoderStream()).getReader();let buf='',text='',end=null;
+  try{for(;;){const{value,done}=await rd.read();if(done)break;buf+=value;const ls=buf.split('\n');buf=ls.pop();for(const l of ls){if(!l)continue;const m=JSON.parse(l);if(m.delta){text+=m.delta;onText(text)}else end=m}}}
+  catch(e){throw e.name==='AbortError'?{stopped:true}:{message:'The connection dropped. Try again.'}}
+  if(!end)throw{message:'The connection dropped. Try again.'};
+  if(end.error)throw{message:end.error};
+  return{text,truncated:end.truncated};
+};
+
+const save=()=>{store.set('settings',S);store.set('preset',active)};
+const drawPresets=()=>{$('presets').replaceChildren(...Object.entries(E.PRESETS).map(([k,[n]])=>{const b=el('button',n);b.setAttribute('aria-pressed',active===k);b.onclick=()=>{const keep=S.keep,notes=S.notes;S={...E.preset(k),keep,notes};active=k;save();drawPresets();drawOpts()};return b}))};
+const touch=()=>{active='';save();drawPresets()};
+const drawOpts=()=>{
+  const field=(id,label,ctrl)=>{const l=el('label',label,'f');l.htmlFor=id;ctrl.id=id;l.append(ctrl);return l};
+  const sel=Object.entries(E.OPTIONS).map(([k,o])=>{const s=el('select');for(const[v,n]of Object.entries(o.opts)){const op=el('option',n);op.value=v;s.append(op)}s.value=S[k];s.onchange=()=>{S[k]=s.value;touch()};return field('o-'+k,o.label,s)});
+  const ck=(id,label,val,set,title)=>{const l=el('label',null,'ck'),i=el('input');i.type='checkbox';i.id=id;i.checked=val;i.onchange=()=>{set(i.checked);touch()};l.htmlFor=id;if(title)l.title=title;l.append(i,label);return l};
+  const fs=el('fieldset',null,'wide'),tg=el('div',null,'tech');fs.append(el('legend','Techniques allowed'),tg);
+  tg.append(...Object.entries(E.TECHNIQUES).map(([k,[n,t]])=>ck('t-'+k,n,S.on[k],v=>S.on[k]=v,t)));
+  const area=(k,label,ph)=>{const t=el('textarea');t.rows=2;t.placeholder=ph;t.value=S[k];t.oninput=()=>{S[k]=t.value;save()};const f=field('o-'+k,label,t);f.classList.add('wide');return f};
+  const rv=el('div',null,'wide');rv.append(ck('o-review','Second review pass (slower, uses more)',S.review,v=>S.review=v));
+  $('opts').replaceChildren(...sel,fs,rv,area('notes','Goal, or what goes wrong','Answers come back too long'),area('keep','Must stay word for word','Legal line, brand name'));
+};
+const lint=()=>{
+  const t=$('src').value,l=E.lint(t),m=$('mirror');m.replaceChildren();let i=0;
+  for(const k of l.marks){m.append(t.slice(i,k.start),el('mark',t.slice(k.start,k.end)));i=k.end}
+  m.append(t.slice(i)+'\n');
+  $('count').textContent=l.words?`${l.words} ${l.words===1?'word':'words'}, ${l.marks.length+l.gaps.length} to fix`:'';
+  const by={};for(const k of l.marks)(by[k.name]??={tip:k.tip,w:new Set}).w.add(t.slice(k.start,k.end));
+  const li=(a,b)=>{const n=el('li');n.append(el('b',a),el('span',b));return n};
+  const items=[...Object.entries(by).map(([n,v])=>li(n,`${[...v.w].slice(0,4).map(w=>'“'+w+'”').join(', ')}. ${v.tip}`)),...l.gaps.map(g=>li(g[0]==='Too many don’ts'?g[0]:'Missing: '+g[0],g[1]))];
+  if(!items.length&&l.words)items.push(li('Clean','No common problems found. Optimize can still improve structure.'));
+  $('marks').replaceChildren(...items);
+};
+const showPrompt=p=>{const o=$('out');o.replaceChildren();if(!p){o.append(el('span','The edited prompt appears here.','empty'));return}
+  p.split(/(\{\{[^{}]+\}\})/).forEach((x,i)=>o.append(i%2?el('span',x,'slot'):x))};
+const show=(text,full)=>{
+  const r=E.parse(text);last.r=r;last.text=text;showPrompt(r.prompt);
+  $('changes').replaceChildren(...r.changes.map(c=>{const n=el('li');if(c.name)n.append(el('b',c.name));n.append(c.what+(c.why?'. ':''),el('i',c.why));return n}),...r.notes.map(x=>{const n=el('li');n.append(el('b','Note'),x);return n}));
+  if(full){$('qs').hidden=!r.questions.length;$('qlist').replaceChildren(...r.questions.map((q,i)=>{const l=el('label',q,'q'),n=el('input');n.id='q-'+i;n.dataset.q=q;l.htmlFor=n.id;l.append(n);return l}))}
+  $('copy').disabled=$('reuse').disabled=$('revise').disabled=!r.prompt;$('test').disabled=!r.prompt||!full;
+};
+const say=(id,t,bad)=>{$(id).textContent=t;$(id).classList.toggle('bad',!!bad)};
+const busy=b=>{$('go').disabled=b;$('stop').hidden=!b;if(b)for(const i of['copy','reuse','revise','test'])$(i).disabled=true};
+const run=async(feedback)=>{
+  const src=$('src').value;if(ctl)return;
+  const source=feedback?last.src:src;
+  if(!source.trim()){say('msg','Write or paste a prompt first.',true);$('src').focus();return}
+  const before={...last},set=E.clean(S),payload={prompt:source,settings:set};
+  if(feedback){payload.draft=before.r.prompt;payload.feedback=feedback}
+  ctl=new AbortController();busy(true);say('msg','Reading your prompt…');
+  try{
+    let seen=false;
+    const on=t=>{if(!seen){seen=true;say('msg','Writing…')}show(t)};
+    let r=await ask('optimize',payload,on,ctl.signal);
+    if(set.review&&E.parse(r.text).prompt&&!r.truncated){
+      say('msg','Reviewing the draft against your original…');
+      const first=r;r=await ask('review',{prompt:source,settings:set,draft:E.parse(first.text).prompt},()=>{},ctl.signal);
+      if(!E.parse(r.text).prompt)r=first;
+    }
+    if(!E.parse(r.text).prompt)throw{message:'Claude replied in an unexpected layout. Try again.'};
+    last.src=source;show(r.text,true);$('fb').value='';
+    say('msg',r.truncated?'The answer was cut short. Choose Compact and try again.':'Done.',r.truncated);
+    if(!r.truncated){hist=[{src:source,text:r.text,at:Date.now()},...hist].slice(0,10);store.set('hist',hist);drawHist()}
+  }catch(e){
+    last=before;show(before.text||'',!!before.text);
+    e.stopped?say('msg','Stopped.'):say('msg',e.message||'Something went wrong. Try again.',true);
+  }finally{ctl=null;busy(false);const ok=!!last.r?.prompt;for(const i of['copy','reuse','revise','test'])$(i).disabled=!ok}
+};
+const drawHist=()=>{$('hist').replaceChildren(...(hist.length?hist.map(h=>{const b=el('button',String(h.src).slice(0,140));b.onclick=()=>{if(ctl)return;$('src').value=h.src;last={src:h.src,text:h.text,r:null};lint();show(h.text,true);say('msg','Loaded from recent prompts.');scrollTo({top:0})};return b}):[el('p','Nothing yet. Optimized prompts are listed here.','cap')]))};
+
+$('go').onclick=()=>run();$('stop').onclick=()=>ctl?.abort();
+$('clear').onclick=()=>{$('src').value='';lint();$('src').focus()};
+$('src').oninput=lint;
+$('src').onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();run()}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(last.r.prompt);say('msg','Copied.')}catch{const g=getSelection(),n=document.createRange();n.selectNodeContents($('out'));g.removeAllRanges();g.addRange(n);say('msg','Selected. Press Ctrl or Cmd and C to copy.')}};
+$('reuse').onclick=()=>{$('src').value=last.r.prompt;lint();$('src').focus()};
+$('revise').onclick=()=>{
+  const a=[...$('qlist').querySelectorAll('input')].filter(i=>i.value.trim()).map(i=>`Q: ${i.dataset.q}\nA: ${i.value.trim()}`),f=$('fb').value.trim();
+  if(!a.length&&!f){say('msg','Answer a question or say what should change.',true);return}
+  run([...a,f].filter(Boolean).join('\n\n'));
+};
+let tctl=null;
+$('tstop').onclick=()=>tctl?.abort();
+$('test').onclick=async()=>{
+  if(tctl||!last.r?.prompt)return;
+  const left=[...new Set(last.r.prompt.match(/\{\{[^{}]+\}\}/g)||[])];
+  if(left.length){say('tmsg',`Fill these first with Revise: ${left.slice(0,4).join(', ')}${left.length>4?' and more':''}.`,true);return}
+  const order=Math.random()<.5?['Your original','Optimized']:['Optimized','Your original'],P={'Your original':last.src,'Optimized':last.r.prompt};
+  tctl=new AbortController();$('test').disabled=true;$('tstop').hidden=false;say('tmsg','Writing both answers…');
+  const cells=['A','B'].map(n=>{const a=el('article'),h=el('h2','Answer '+n),p=el('pre','Thinking…'),b=el('button',`${n} is better`);b.disabled=true;a.append(h,p,b);return{a,h,p,b}});
+  $('pair').replaceChildren(...cells.map(c=>c.a));$('pair').hidden=false;
+  try{
+    await Promise.all(cells.map((c,i)=>ask('test',{prompt:P[order[i]],input:$('input').value,settings:S},t=>c.p.textContent=t,tctl.signal).then(r=>{c.p.textContent=r.text+(r.truncated?'\n\n[cut short]':'')})));
+    say('tmsg','Pick the better answer.');
+    cells.forEach((c,i)=>{c.b.disabled=false;c.b.onclick=()=>{c.a.classList.add('win');cells.forEach((d,j)=>{d.h.textContent=`Answer ${'AB'[j]}: ${order[j]}`;d.b.remove()});say('tmsg',`You preferred: ${order[i]}.`)}});
+  }catch(e){tctl.abort();$('pair').hidden=true;e.stopped?say('tmsg','Stopped.'):say('tmsg',e.message||'The test failed. Try again.',true)}
+  finally{tctl=null;$('test').disabled=false;$('tstop').hidden=true}
+};
+const start=d=>{
+  drawPresets();drawOpts();drawHist();
+  if(matchMedia('(min-width:1120px)').matches)$('set').open=true;
+  matchMedia('(min-width:1120px)').addEventListener('change',e=>{if(e.matches)$('set').open=true});
+  const from=d?.src!=null?d:SAMPLE?{src:SAMPLE.src,last:SAMPLE.src,text:SAMPLE.text,eg:true}:{src:'',text:''};
+  $('src').value=from.src;last={src:from.last||from.src,text:from.text||'',r:null};lint();show(last.text,true);
+  say('msg',from.eg?'This is an example. Replace the prompt on the left with yours.':'');
+};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({src:$('src').value,last:last.src,text:last.text}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>

@@ -1,0 +1,29 @@
+===PROMPT===
+Write an email telling our customers that the price of {{PRODUCT_NAME}} is going up from $12 to $15 a month on March 1.
+
+Details to use:
+- Reason for the increase: {{REASON_FOR_INCREASE}}
+- Who it affects and when they first pay the new price: {{WHO_AND_WHEN}}
+- Sign-off and contact for questions: {{SENDER_AND_CONTACT}}
+
+Use only the facts given here. If a detail above is blank, leave that point out.
+
+Tone: warm and friendly, like a real person writing to customers they value. Use everyday words and natural sentences in place of corporate phrasing and jargon. Apologize once at most, in a short phrase, or not at all. Keep the email about us and our customers, with no mention of competitors.
+
+Length: under 150 words, with a subject line. State the old price, the new price and the date plainly near the top, so a customer skimming the email still understands what is changing and when.
+
+Reply with only the subject line and the email, ready to send.
+===CHANGES===
+Missing context | Added slots for product, reason, who is affected and when, and sign-off | Claude can write a specific email without inventing a justification or policy
+Room to say unknown | Told Claude to use only the given facts and skip blank details | Keeps made-up promises out of a message customers will rely on
+Positive phrasing | Turned "never sound corporate" and the list of don'ts into a description of the voice, keeping the competitor rule | Gives Claude a clear target tone
+Firm requirements | Replaced "try to keep it short if possible" with a word limit and "don't apologize too much" with once at most | Makes both limits checkable
+Success criteria | Defined "good" as both prices and the date near the top, with a subject line and only the email returned | Produces a clear, ready-to-send result
+Outdated patterns | Removed the generic role, shouted emphasis and "Think step by step" | Cuts text that adds no direction or gets over-applied
+===QUESTIONS===
+What is the product or service called?
+Why is the price going up, in a sentence you are happy for customers to read?
+Does the change apply to all customers, and do they pay $15 on March 1 or at their next billing date after it?
+Who is the email from, and how should customers get in touch with questions?
+===NOTES===
+The 150-word limit and the subject line are assumptions; adjust them if needed.
